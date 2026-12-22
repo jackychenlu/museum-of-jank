@@ -1,0 +1,145 @@
+:root {
+  color-scheme: light dark;
+  --wall: light-dark(#ffc93c, #21122b);
+  --ink: light-dark(#2b1636, #fff3d9);
+  --card: light-dark(#fffaf0, #35214a);
+  --frame: light-dark(#2b1636, #b8753f);
+  --floor: light-dark(#fffaf0, #180c20);
+  --red: light-dark(#c42d1a, #ff8a78);
+  --teal: light-dark(#0b6e69, #5fd3c8);
+  --deep: #2b1636;
+  --body: Archivo, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+html { -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--wall); color: var(--ink); font: 17px/1.55 var(--body); overflow-x: clip }
+a { color: inherit; text-underline-offset: 3px }
+button { font: inherit; color: inherit; cursor: pointer }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px }
+h1, h2, h3, p { margin: 0 }
+h1, h2, h3 { line-height: 1.12; text-wrap: balance }
+h1 { font-weight: 900; font-stretch: 125%; font-size: clamp(27px, 4.2vw, 50px); letter-spacing: -.01em }
+h2 { font-weight: 900; font-stretch: 125%; font-size: clamp(20px, 2.2vw, 27px) }
+h3 { font-weight: 800; font-size: 19px }
+:lang(zh) :is(h1, h2) { letter-spacing: .01em; line-height: 1.25 }
+
+#top, .wall, .notes, .proof, .onto, #foot { padding-inline: max(16px, calc((100vw - 1200px) / 2)) }
+#top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 8px }
+#top .name { display: flex; align-items: center; gap: 9px; font-weight: 900; font-stretch: 125%; text-decoration: none; min-height: 44px; white-space: nowrap }
+#top svg { width: 30px; height: 30px; flex: none }
+#top span { display: flex; align-items: center; gap: 14px }
+#top span a { font-weight: 600; padding-block: 10px; white-space: nowrap }
+#lang { min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); background: none; border-radius: 6px; font-weight: 800; white-space: nowrap }
+
+.wall { padding-block: 14px 34px }
+.lead { max-width: 900px; margin-bottom: 26px }
+.lead p { margin-top: 8px; font-size: 18px; max-width: 68ch }
+.lead .quote { font-weight: 800 }
+
+/* The pictures. The broken one hangs crooked. */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(18px, 3.4vw, 48px) }
+figure { margin: 0; display: flex; flex-direction: column }
+.picture { position: relative; background: var(--frame); padding: clamp(7px, 1vw, 13px); box-shadow: 0 10px 0 -2px rgb(43 22 54 / .22); }
+.picture::after { content: ""; position: absolute; inset: 4px; border: 1px solid rgb(255 243 217 / .28); pointer-events: none }
+.broken .picture { transform: rotate(-1.4deg) }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 400 / 220; background: #a9dcdc }
+canvas.tappable { cursor: pointer; touch-action: manipulation }
+figcaption { align-self: center; margin-top: 20px; background: var(--card); padding: 6px 14px; display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; min-height: 38px }
+.mark { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; color: var(--teal); white-space: nowrap }
+.broken .mark { color: var(--red) }
+.mark svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round }
+output.bad { color: var(--red) }
+
+/* Everything you press. */
+.desk { display: grid; justify-items: center; gap: 14px; margin-top: 18px }
+.keys { display: flex; gap: 10px; justify-content: center; width: min(100%, 560px); margin: 18px auto 0 }
+.key { flex: 1; min-height: 58px; border: 0; border-radius: 10px; background: var(--deep); color: #fff3d9; font-weight: 800; font-size: 18px; box-shadow: 0 6px 0 #0f0615; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; padding: 0 8px }
+.key.main { background: #c42d1a; box-shadow: 0 6px 0 #7e1a0d }
+.key.down { transform: translateY(5px); box-shadow: 0 1px 0 #0f0615 }
+.dials { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 22px }
+.dial { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; font-weight: 600 }
+.dial > div { display: flex; background: var(--card); border-radius: 8px; padding: 3px }
+.dial button, .quiet { min-height: 40px; min-width: 44px; padding: 0 11px; border: 0; border-radius: 6px; background: none; font-weight: 600; font-variant-numeric: tabular-nums }
+.dial button[aria-pressed=true] { background: var(--ink); color: var(--card) }
+.quiet { background: var(--card); padding: 0 16px; min-height: 46px; border-radius: 8px }
+.status { min-height: 30px; text-align: center }
+.link { background: none; border: 0; padding: 4px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px }
+.onward { text-align: center; margin-top: 10px; font-weight: 800 }
+.onward a { display: inline-block; padding: 8px }
+
+/* The other rooms. */
+.rooms { padding-top: 10px; padding-bottom: 64px }
+.rooms ul { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(20px, 3vw, 40px) }
+.rooms a { display: flex; flex-direction: column; height: 100%; text-decoration: none }
+.mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.mini .picture { padding: 5px; box-shadow: 0 5px 0 -1px rgb(43 22 54 / .22) }
+.mini .picture::after { display: none }
+.mini .broken .picture { transform: rotate(-3deg) }
+.plaque { margin-top: 16px; background: var(--card); padding: 12px 16px 14px; flex: 1 }
+.plaque p { margin-top: 4px }
+.rooms a:hover .plaque { background: var(--ink); color: var(--card) }
+
+.proof { background: var(--deep); color: #fff3d9; padding-block: clamp(36px, 5vw, 64px) }
+.proof > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(20px, 3vw, 44px); margin-top: 22px }
+.proof h3 { color: #ffc93c }
+.proof p { margin-top: 6px }
+
+.notes { background: var(--floor); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 34px clamp(28px, 4vw, 60px); padding-block: clamp(32px, 4vw, 56px) }
+.text { display: grid; gap: 26px; align-content: start }
+.text p { margin-top: 7px; max-width: 62ch }
+.why h2 { color: var(--red) }
+.fix h2 { color: var(--teal) }
+.code h2:not(:first-child) { margin-top: 30px }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px }
+.tabs button { min-height: 44px; border: 0; padding: 0 14px; background: none; font-weight: 800; border-radius: 8px 8px 0 0 }
+.tabs [aria-selected=true] { background: var(--deep); color: #ffc93c }
+.tabs .copy { margin-left: auto; text-decoration: underline; text-underline-offset: 3px }
+pre { margin: 0; background: var(--deep); color: #fff3d9; padding: 16px; overflow-x: auto; font: 14px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; tab-size: 4 }
+.code h2 + pre { margin-top: 12px }
+pre i { color: #b99cc6; font-style: normal }
+pre em { color: #ff9c8c; font-style: normal }
+pre b { color: #ffc93c; font-weight: 400 }
+.checked { margin-top: 10px; font-size: 15px }
+.onto { background: var(--floor); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-bottom: 48px }
+.onto a { background: var(--wall); padding: 14px 18px; text-decoration: none; font-weight: 800; font-size: 19px; line-height: 1.25 }
+:root .onto a { background: light-dark(#ffc93c, #35214a) }
+.onto a:last-child { text-align: right }
+.onto span { display: block; font-size: 15px; font-weight: 600 }
+#foot { background: var(--deep); color: #fff3d9; padding-block: 22px; font-size: 15px }
+
+@media (max-width: 900px) {
+  .rooms ul, .proof > div { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .notes { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 620px) {
+  body { font-size: 16px }
+  .rooms ul, .proof > div { grid-template-columns: minmax(0, 1fr) }
+}
+/* A phone held upright: stack the pictures and keep the buttons under your thumbs. */
+@media (max-width: 620px) and (orientation: portrait) {
+  .wall { padding-top: 2px }
+  .lead { margin-bottom: 14px }
+  .lead p { font-size: 16px; line-height: 1.45; margin-top: 4px }
+  .room .lead .quote { display: none } /* the entrance already quotes it, and the pictures need the room */
+  .pair { grid-template-columns: minmax(0, 1fr); gap: 10px }
+  .pair .picture { padding: 6px; box-shadow: none }
+  .pair .broken .picture { transform: rotate(-.9deg) }
+  .pair figcaption { margin-top: 6px; padding: 2px 10px; min-height: 30px; font-size: 15px }
+  .desk { margin-top: 0; gap: 10px }
+  .keys { position: sticky; bottom: 0; z-index: 2; margin-top: 0; padding: 10px 0 14px; background: var(--wall) }
+}
+/* A phone held sideways: pictures first, words later. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .lead { margin-bottom: 14px }
+  .lead h1 { font-size: 24px }
+  .lead p { font-size: 15px; margin-top: 4px }
+  figcaption { margin-top: 8px }
+  .desk { margin-top: 8px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rooms .broken .picture { transition: transform .25s }
+  .rooms a:hover .broken .picture { transform: rotate(-5deg) }
+}
