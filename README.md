@@ -44,9 +44,11 @@ npm run dev
 
 | Snippet | What has been verified |
 | :-- | :-- |
-| TypeScript | Runs on the site. It is the file that drives the fixed side. |
+| TypeScript | Covered by the tests. It is the file that drives the fixed side. |
 | C# | Compiled as C# 9 with .NET 8 and compared. Not run inside Unity or Godot .NET. |
 | GDScript | Run in Godot 3.5.2 and compared. For Godot 4, only the syntax was checked, with gdtoolkit. |
+
+**Not checked yet:** the automated tests pass, but nobody has tried the pictures, the layout or the feel of the controls by hand, on a phone or on a desktop. If something looks or feels wrong, please open an issue.
 
 For the language part, install the .NET 8 SDK, `godot3-server` and `gdtoolkit`. Set `GODOT=/path/to/godot` to use your own Godot.
 
