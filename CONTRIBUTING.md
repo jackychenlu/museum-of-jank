@@ -24,8 +24,9 @@ Then add it to `src/exhibits/index.ts`, and add the same inputs to the three pro
 2. **Everything else is identical.** Same speed, same level, same input on both sides. If you need another difference, the exhibit is really about two bugs.
 3. **The number on the plaque is measured.** `facts()` returns what happened in the scene, and `verdict()` turns it into one line.
 4. **The demo proves it.** It needs to end with a bad verdict on the broken side and a good one on the fixed side. The test suite checks this for you.
-5. **Say what the fix costs.** Every fix has a price or a case where you should leave it out.
-6. **No borrowed art, sound or code** unless its licence allows it and the pull request names the source.
+5. **Mistakes can be counted.** "Show the mistake" stops where `verdict()` turns bad. If one run can have several, add `wrongs()`, which returns how many there have been. The same presses must always give the same result, so do not use `Math.random()` in a scene.
+6. **Say what the fix costs.** Every fix has a price or a case where you should leave it out.
+7. **No borrowed art, sound or code** unless its licence allows it and the pull request names the source.
 
 ## Test it
 

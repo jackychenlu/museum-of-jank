@@ -145,5 +145,6 @@ export const earlyJump: Exhibit = {
     text: { en: `${f.presses} presses, ${f.jumps} jumps, ${f.crashes} crashes`, zh: `按 ${f.presses} 次，跳 ${f.jumps} 次，撞 ${f.crashes} 次` },
     bad: f.crashes > 0,
   }),
+  wrongs: (f) => f.crashes,
   code: { broken, ts, cs, gd },
 };

@@ -14,6 +14,8 @@ let watcher: IntersectionObserver | null = null;
 const cross = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
 const tick = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11l4 4 8-10"/></svg>';
 
+const arrow = (d: string) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`;
+
 const frame = (ex: Exhibit, kind: 'broken' | 'fixed', small = false) => `
   <figure class="${kind}">
     <div class="picture"><canvas data-side="${kind}" width="${W}" height="${H}" role="img" aria-label="${t(ex.title)}, ${w(kind)}"></canvas></div>
@@ -24,6 +26,14 @@ const pair = (ex: Exhibit) => `
   <div class="pair">${frame(ex, 'broken')}${frame(ex, 'fixed')}</div>
   <div class="keys">${ex.buttons.map((b) => `<button type="button" class="key${b.main ? ' main' : ''}" data-key="${b.id}">${t(b.label)}</button>`).join('')}</div>
   <div class="desk">
+    <div class="film" role="group" aria-label="${w('timeline')}">
+      <div class="track"><input type="range" min="0" max="0" step="1" value="0" aria-label="${w('timeline')}"><div class="slips" aria-hidden="true"></div></div>
+      <button type="button" data-act="toggle"></button>
+      <button type="button" data-act="back" aria-label="${w('back')}" title="${w('back')} ( , )">${arrow('M12 4l-6 6 6 6')}</button>
+      <button type="button" data-act="on" aria-label="${w('on')}" title="${w('on')} ( . )">${arrow('M8 4l6 6-6 6')}</button>
+      <button type="button" class="slip" data-act="slip">${w('slip')}</button>
+      <span class="count"></span>
+    </div>
     <div class="dials">
       ${ex.choices.map((c) => `<div class="dial" role="group" aria-label="${t(c.label)}"><span>${t(c.label)} (${c.unit})</span><div>${c.options.map((o) => `<button type="button" data-dial="${c.id}" data-value="${o}">${o.toLocaleString('en')}</button>`).join('')}</div></div>`).join('')}
       <div class="dial" role="group" aria-label="${w('speed')}"><span>${w('speed')}</span><div>${[[1, '1×'], [0.5, '½×'], [0.25, '¼×']].map(([v, l]) => `<button type="button" data-speed="${v}">${l}</button>`).join('')}</div></div>
@@ -36,12 +46,36 @@ const pair = (ex: Exhibit) => `
 function mount(ex: Exhibit, root: HTMLElement) {
   const stage = new Stage(ex, root);
   stage.onChange = () => {
-    $('.status span', root).textContent = stage.demo ? w('demo') : w('yours');
+    $('.status span', root).textContent = w(stage.paused ? 'stopped' : !stage.take.live ? 'replaying' : stage.demo ? 'demo' : 'yours');
+    $('[data-act=toggle]', root).textContent = w(stage.paused ? 'resume' : 'pause');
     $('[data-act=demo]', root).hidden = stage.demo && !stage.paused;
     root.querySelectorAll<HTMLButtonElement>('[data-dial]').forEach((b) => b.setAttribute('aria-pressed', String(stage.params[b.dataset.dial!] === Number(b.dataset.value))));
     root.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((b) => b.setAttribute('aria-pressed', String(stage.speed === Number(b.dataset.speed))));
   };
+  const track = $<HTMLInputElement>('.track input', root);
+  let drawn = '';
+  stage.onDraw = () => {
+    const { at, length, slips, pair } = stage.take;
+    const now = [at, length, slips.length].join();
+    if (now === drawn) return;
+    drawn = now;
+    track.max = String(length);
+    track.value = String(at);
+    const time = `${w('frame')} ${at}, ${(at / pair.fps).toFixed(2)} s`;
+    track.setAttribute('aria-valuetext', time);
+    $('.count', root).textContent = time;
+    $('.slips', root).innerHTML = slips.map((s) => `<i style="left:${((s / length) * 100).toFixed(2)}%"></i>`).join('');
+    $<HTMLButtonElement>('[data-act=slip]', root).disabled = slips.length === 0;
+  };
+  // Going back means playing from the start again, so do it at most once per picture.
+  let wanted: number | null = null;
+  track.addEventListener('input', () => {
+    if (wanted === null) requestAnimationFrame(() => { const to = wanted!; wanted = null; stage.show(to); });
+    wanted = Number(track.value);
+  });
+  track.addEventListener('pointerup', () => track.blur()); // give the arrow keys back to the game
   stage.onChange();
+  stage.draw();
   root.querySelectorAll<HTMLButtonElement>('[data-key]').forEach((b) => {
     const id = b.dataset.key!;
     const up = () => { stage.release(id); b.classList.remove('down'); };
@@ -67,6 +101,12 @@ function mount(ex: Exhibit, root: HTMLElement) {
     if (b.dataset.speed) { stage.speed = Number(b.dataset.speed); stage.onChange(); }
     if (b.dataset.act === 'reset') stage.takeOver();
     if (b.dataset.act === 'demo') stage.playDemo();
+    if (b.dataset.act === 'toggle') stage.toggle();
+    if (b.dataset.act === 'back') stage.step(-1);
+    if (b.dataset.act === 'on') stage.step(1);
+    if (b.dataset.act === 'slip') stage.showSlip();
+    // After a click, the space bar should jump again and not press this button.
+    if (e.detail > 0) b.blur();
   });
   watch(stage);
   active = stage;
@@ -188,6 +228,12 @@ addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 
 const keyOf = (e: KeyboardEvent) => active?.ex.buttons.find((b) => b.keys.includes(e.code))?.id;
 addEventListener('keydown', (e) => {
+  // On the timeline the arrows move the timeline.
+  if ((e.target as HTMLElement).tagName === 'INPUT' && /^(Arrow|Page|Home|End)/.test(e.key)) return;
+  if (active?.visible && (e.code === 'Comma' || e.code === 'Period') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    active.step(e.code === 'Period' ? 1 : -1);
+    return;
+  }
   const id = keyOf(e);
   if (!id || !active?.visible || e.ctrlKey || e.metaKey || e.altKey) return;
   // Space on another button should press that button, and Enter should follow links.

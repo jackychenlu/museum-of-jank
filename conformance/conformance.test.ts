@@ -38,14 +38,14 @@ describe('C#', () => {
 });
 
 describe('GDScript', () => {
-  // Set GODOT to your own binary. The scripts only use syntax that Godot 3.5 and 4 share.
-  const godot = process.env.GODOT ?? 'godot3-server';
-  it.skipIf(!has(godot, '--version'))('runs headless and matches TypeScript', () => {
+  // The scripts only use syntax that Godot 3.5 and 4 share. Set GODOT if your Godot 4 has another name.
+  const versions = [['3', 'godot3-server', []], ['4', process.env.GODOT ?? 'godot', ['--headless']]] as const;
+  for (const [major, godot, flags] of versions) it.skipIf(!spawnSync(godot, ['--version'], { encoding: 'utf8' }).stdout?.startsWith(`${major}.`))(`runs in Godot ${major} and matches TypeScript`, () => {
     const dir = mkdtempSync(join(tmpdir(), 'jank-'));
     mkdirSync(join(dir, 'fixes'));
     for (const f of ['project.godot', 'probe.gd']) copyFileSync(join(root, 'conformance/gdscript', f), join(dir, f));
     for (const id of ids) copyFileSync(join(root, 'src/exhibits', id, 'fixed.gd'), join(dir, 'fixes', `${id}.gd`));
-    const run = spawnSync(godot, ['--path', dir, '-s', 'res://probe.gd', ...(process.env.GODOT ? ['--headless'] : [])], { encoding: 'utf8', timeout: 60_000 });
+    const run = spawnSync(godot, ['--path', dir, '-s', 'res://probe.gd', ...flags], { encoding: 'utf8', timeout: 60_000 });
     expect(run.stdout + run.stderr).not.toMatch(/SCRIPT ERROR|Parse Error/);
     compare(run.stdout);
   }, 90_000);

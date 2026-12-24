@@ -67,5 +67,7 @@ export interface Exhibit {
   make(kind: 'broken' | 'fixed', params: Params): Side;
   /** One line for the plaque, plus whether the number is a bad one. */
   verdict(f: Facts, p: Params): { text: Text; bad: boolean };
+  /** Counts mistakes, when one run can have several. Without it, only the verdict turning bad is a mistake. */
+  wrongs?(f: Facts): number;
   code: { broken: string; ts: string; cs: string; gd: string };
 }

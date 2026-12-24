@@ -140,5 +140,6 @@ export const coyoteTime: Exhibit = {
     text: { en: `${f.ignored} ignored, ${f.falls} falls`, zh: `${f.ignored} 次按了沒反應，摔 ${f.falls} 次` },
     bad: f.ignored > 0,
   }),
+  wrongs: (f) => f.ignored,
   code: { broken, ts, cs, gd },
 };

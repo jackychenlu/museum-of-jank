@@ -26,7 +26,6 @@ export class Pair {
   broken: Side;
   fixed: Side;
   time = 0;
-  private owed = 0;
 
   constructor(readonly ex: Exhibit, readonly params: Params) {
     this.broken = ex.make('broken', params);
@@ -40,16 +39,6 @@ export class Pair {
     this.time += dt;
     this.broken.frame(dt, input);
     this.fixed.frame(dt, input);
-  }
-
-  /** Turns real time into however many whole frames the chosen frame rate calls for. */
-  advance(seconds: number, next: (from: number, to: number) => Input) {
-    this.owed += seconds;
-    const dt = 1 / this.fps;
-    while (this.owed >= dt) {
-      this.owed -= dt;
-      this.frame(next(this.time, this.time + dt));
-    }
   }
 }
 

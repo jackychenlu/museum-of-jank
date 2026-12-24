@@ -145,5 +145,6 @@ export const oneWaySight: Exhibit = {
       : { en: `${f.unfairTiles} unfair tiles on this map`, zh: `這張地圖有 ${f.unfairTiles} 格不公平` },
     bad: f.unfairTiles > 0,
   }),
+  wrongs: (f) => f.ambushes,
   code: { broken, ts, cs, gd },
 };

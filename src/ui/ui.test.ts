@@ -96,6 +96,73 @@ describe('the page', () => {
     pointer(b, 'pointerup');
   });
 
+  describe('looking back', () => {
+    const act = (name: string) => $(`[data-act=${name}]`).click();
+    const track = () => $<HTMLInputElement>('.track input');
+    const now = () => Number(track().value);
+    const verdict = () => $('[data-verdict=broken]').textContent;
+    const status = () => $('.status span').textContent;
+
+    it('shows the mistake of a run you just played, frame by frame, and lets you go on from there', () => {
+      go('coyote-time');
+      $('[data-act=reset]').click();
+      expect($<HTMLButtonElement>('[data-act=slip]').disabled).toBe(true);
+      pass(1.3);
+      tapKey('Space'); // just past the ledge
+      pass(1);
+      expect(verdict()).toBe('1 ignored, 1 falls');
+      expect(document.querySelectorAll('.slips i').length).toBe(1);
+
+      act('slip');
+      expect(status()).toMatch(/^Stopped/);
+      expect(verdict()).toBe('1 ignored, 0 falls');
+      const slip = now();
+      expect($('.count').textContent).toBe(`Frame ${slip}, ${(slip / 60).toFixed(2)} s`);
+      act('back');
+      expect([now(), verdict()]).toEqual([slip - 1, '0 ignored, 0 falls']);
+      pass(0.5);
+      expect(now()).toBe(slip - 1);
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Period', bubbles: true }));
+      expect([now(), verdict()]).toEqual([slip, '1 ignored, 0 falls']);
+
+      // Playing on shows the rest of the run and stops at its end, because nobody is steering.
+      const end = Number(track().max);
+      act('toggle');
+      expect(status()).toMatch(/already happened/);
+      pass(2);
+      expect([now(), verdict(), Number(track().max)]).toEqual([end, '1 ignored, 1 falls', end]);
+      expect(status()).toMatch(/^Stopped/);
+
+      // Back to before the ledge, and this time in time.
+      track().value = String(slip - 15);
+      track().dispatchEvent(new Event('input'));
+      pass(0.05);
+      expect(now()).toBe(slip - 15);
+      tapKey('Space');
+      pass(0.6);
+      expect(status()).toMatch(/You are playing/);
+      expect(verdict()).toBe('0 ignored, 0 falls');
+    });
+
+    it('works on the demo too, and the arrows on the timeline do not steer the game', () => {
+      go('lazy-camera');
+      pass(2);
+      act('slip');
+      expect($('[data-verdict=broken]').classList.contains('bad')).toBe(true);
+      const at = now();
+      track().dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', key: 'ArrowRight', bubbles: true, cancelable: true }));
+      expect(status()).toMatch(/^Stopped/);
+      act('on');
+      expect(now()).toBe(at + 1);
+      act('toggle');
+      pass(3);
+      expect(status()).toMatch(/Demo/);
+      act('toggle');
+      act('demo');
+      expect([status(), now()]).toEqual([expect.stringMatching(/Demo/), 0]);
+    });
+  });
+
   it('a tap on either picture reaches both sides', () => {
     go('corner-squeeze');
     const c = $('canvas[data-side=fixed]');

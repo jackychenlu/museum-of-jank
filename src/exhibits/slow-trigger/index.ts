@@ -49,7 +49,8 @@ class Scene implements Side {
   }
 
   facts() {
-    return { shots: this.shots, beaten: this.beaten, perMinute: this.heldFor > 0.5 ? ((this.shots - 0.5) / this.heldFor) * 60 : 0 };
+    // Before a full second, one shot more or less would swing the rate enough to call either side wrong.
+    return { shots: this.shots, beaten: this.beaten, perMinute: this.heldFor > 1 ? ((this.shots - 0.5) / this.heldFor) * 60 : 0 };
   }
 
   draw(g: CanvasRenderingContext2D) {

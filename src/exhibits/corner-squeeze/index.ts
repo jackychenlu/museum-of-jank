@@ -198,5 +198,6 @@ export const cornerSqueeze: Exhibit = {
       : { en: `Arrived ${f.arrivals}×, stuck ${f.jams}×`, zh: `走到 ${f.arrivals} 次，卡住 ${f.jams} 次` },
     bad: f.jams > 0,
   }),
+  wrongs: (f) => f.jams,
   code: { broken, ts, cs, gd },
 };

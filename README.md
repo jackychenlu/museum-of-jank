@@ -6,7 +6,7 @@ Ten classic game bugs you can play, each next to its fix.
 
 ![The same late jump on both sides: the crooked one falls, the straight one clears the gap](docs/coyote-time.gif)
 
-Your buttons drive both pictures at once. The left one has the bug, the right one does not. Then you copy the fix in TypeScript, C# or GDScript.
+Your buttons drive both pictures at once. The left one has the bug, the right one does not. When it goes wrong, press **Show the mistake** to stop on the exact frame, step through it one frame at a time, or go on playing from there. Then you copy the fix in TypeScript, C# or GDScript.
 
 ## The exhibits
 
@@ -36,9 +36,10 @@ npm run dev
 
 ## How the claims are checked
 
-`npm test` does three things.
+`npm test` does four things.
 
 - **Bugs and fixes.** Each exhibit has a demo, which is a list of button presses. The tests replay it and fail unless the broken side goes wrong and the fixed side does not. More tests cover the edges, such as mashing jump or every possible shuffle of six cards.
+- **Looking back.** A run is recorded as button presses and played again to reach an old frame. The tests compare those frames with the first showing, pixel by pixel.
 - **The page.** The real page code runs in jsdom with pointer and key events. This does not check layout.
 - **The three languages.** The C# and GDScript snippets get the same inputs as the TypeScript one, and the results are compared number by number. This part is skipped if the tools are not installed.
 
@@ -46,11 +47,11 @@ npm run dev
 | :-- | :-- |
 | TypeScript | Covered by the tests. It is the file that drives the fixed side. |
 | C# | Compiled as C# 9 with .NET 10 and compared. Not run inside Unity or Godot .NET. |
-| GDScript | Run in Godot 3.5.2 and compared. For Godot 4, only the syntax was checked, with gdtoolkit. |
+| GDScript | Run in Godot 3.5.2 and Godot 4.8 and compared. |
 
 **Not checked yet:** the automated tests pass, but nobody has tried the pictures, the layout or the feel of the controls by hand, on a phone or on a desktop. If something looks or feels wrong, please open an issue.
 
-For the language part, install the .NET 10 SDK, `godot3-server` and `gdtoolkit`. Set `GODOT=/path/to/godot` to use your own Godot.
+For the language part, install the .NET 10 SDK, `godot3-server`, `gdtoolkit` and Godot 4. Set `GODOT=/path/to/godot4` if yours is not called `godot`.
 
 ## Add an exhibit
 
