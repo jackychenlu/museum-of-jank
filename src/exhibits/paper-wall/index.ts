@@ -122,5 +122,6 @@ export const paperWall: Exhibit = {
     text: { en: `${f.through} of ${f.shots} shots got through`, zh: `${f.shots} 發有 ${f.through} 發穿牆` },
     bad: f.through > 0,
   }),
+  wrongs: (f) => f.through,
   code: { broken, ts, cs, gd },
 };
