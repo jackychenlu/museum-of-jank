@@ -1,14 +1,42 @@
-# 遊戲 bug 對照館（Museum of Jank）
+<div align="center">
 
-[English](README.md)
+<h1>遊戲 bug 對照館 🖼️</h1>
+<p>Museum of Jank</p>
 
-十個經典遊戲 bug，錯的和對的放在一起玩。
+<p align="center">
+  <img src="https://img.shields.io/badge/%E5%B1%95%E5%93%81-10%20%E4%BB%B6-ffca3a?style=for-the-badge" alt="展品: 10 件">
+  <img src="https://img.shields.io/badge/%E6%AD%A3%E7%A2%BA%E5%AF%AB%E6%B3%95-TypeScript%20%C2%B7%20C%23%20%C2%B7%20GDScript-2b1533?style=for-the-badge" alt="正確寫法: TypeScript · C# · GDScript">
+  <img src="https://img.shields.io/badge/node-22%2B-339933?style=for-the-badge" alt="node: 22+">
+  <img src="https://img.shields.io/badge/%E6%8E%88%E6%AC%8A-MIT-c62d1a?style=for-the-badge" alt="授權: MIT">
+</p>
+
+<h3><a href="README.md">English</a> | 繁體中文</h3>
+
+十個經典遊戲 bug，<b>錯的</b>和<b>對的</b>放在一起玩。<br>
+同一個按鍵會同時操作兩邊。掛歪的那幅有 bug，掛正的沒有。
+
+<br>
+
+<h4>會吃掉跳躍的懸崖：兩邊都是同一次太晚按的跳躍</h4>
 
 ![同一次太晚按的跳躍：左邊掉下去，右邊跳過去](docs/coyote-time.gif)
 
-同一個按鍵會同時操作兩邊，左邊有 bug，右邊沒有。出錯時按**看出錯的瞬間**，畫面會停在那一格，可以一格一格前後看，也可以從那裡接著玩。玩懂了，就把 TypeScript、C# 或 GDScript 的正確寫法複製走。
+</div>
 
-## 展品
+## 功能特色 🎯
+
+- [x] **十個可以玩的 bug**，旁邊就是修好的版本，用同一個按鍵操作
+- [x] **看出錯的瞬間**：直接停在出錯的那一格
+- [x] **一格一格前後看**，也能放慢到 ½×、¼×，或從那裡接著玩
+- [x] **複製正確寫法**：TypeScript、C#、GDScript 都有
+- [x] **寫明代價**：每件展品都會說修好要付出什麼、什麼時候不該用
+- [x] **可以改關鍵數字**，例如子彈速度、幀率，看 bug 什麼時候出現、什麼時候消失
+- [x] 中英文介面，鍵盤和觸控都能玩
+- [x] 建置後整個網站就是一個 HTML 檔，不需要伺服器
+
+## 展品 🏛️
+
+![大廳裡的另外九件展品，每件都有標題和玩家會說的話](docs/exhibits-zh.png)
 
 | 展品 | 玩家會怎麼說 | 背後的原因 |
 | :-- | :-- | :-- |
@@ -23,18 +51,65 @@
 | 滿幀還是抖的角色 | 「顯示 60 fps 還是一頓一頓。」 | 固定步長沒有內插 |
 | 灌了鉛的牌組 | 「起手牌感覺被動過手腳。」 | 洗牌不均勻 |
 
-## 執行
+## 一件展品長什麼樣子 📺
 
-需要 Node 22 以上。
+每件展品都有自己的頁面：兩幅畫、操作按鈕、哪裡出錯、怎麼修、修好的代價，以及程式碼。
 
+![紙糊的牆，停在子彈跳過牆的那一格](docs/exhibit-page-zh.png)
+
+圖裡的紅點是子彈每一幀的位置。每秒 2,400 像素時一次跳 40 像素，牆只有 10 像素厚。寫錯的那邊只在紅點上問「在牆裡嗎」，寫對的那邊檢查整條線。
+
+| 操作 | 作用 |
+| :-- | :-- |
+| 紅色按鈕，或對應的按鍵 | 同時操作兩邊 |
+| 時間軸 | 回到之前任何一格，紅色記號是出錯的地方 |
+| **暫停**、**‹**、**›** | 停下來，再一格一格往前或往後 |
+| **看出錯的瞬間** | 跳到寫錯的那邊出錯的那一格 |
+| **速度** | 1×、½×、¼× |
+| **重來** | 清掉這一輪 |
+
+## 運作方式 🧭
+
+```mermaid
+flowchart LR
+    K["你的按鍵"] --> P["同一個虛擬時鐘<br>同一份輸入"]
+    P --> B["broken.ts<br>寫錯的"]
+    P --> F["fixed.ts<br>你複製走的那份"]
+    B --> V["結果：<br>1 次沒反應，摔 1 次"]
+    F --> W["結果：<br>0 次沒反應，摔 0 次"]
+    P -. "記的是按鍵，<br>不是影片" .-> T["時間軸：<br>重跑到任何一格"]
 ```
+
+- 場景**直接匯入那些程式碼**。你複製的 TypeScript 就是右邊畫面在跑的檔案，不是另外整理過的版本。
+- 兩邊的速度、關卡、輸入**完全相同**，差別只在那一段寫法。
+- 每一輪只記下按鍵。要看舊畫面時，從頭重跑一次。
+
+## 環境需求 📦
+
+| 需要 | 用途 |
+| :-- | :-- |
+| Node 22 以上 | 執行和建置網站 |
+| 瀏覽器 | 玩 |
+| .NET 10 SDK、`godot3-server`、`gdtoolkit`、Godot 4 | 只有比對三種語言的測試會用到，沒裝就跳過 |
+
+## 快速開始 🚀
+
+```shell
+git clone https://github.com/jackychenlu/museum-of-jank.git
+cd museum-of-jank
 npm install
 npm run dev
 ```
 
-`npm run build` 會另外產生 `dist/museum-of-jank.html`，整個網站就是這一個檔案。只有字型從外部載入，沒有網路也能用。
+打開它印出的網址就能玩。想要單一檔案的版本：
 
-## 怎麼驗證
+```shell
+npm run build      # 會另外產生 dist/museum-of-jank.html
+```
+
+只有字型從外部載入，沒有網路也能用。
+
+## 怎麼驗證 ✅
 
 `npm test` 會做四件事。
 
@@ -51,8 +126,44 @@ npm run dev
 
 **還沒檢查的：** 自動測試都有過，但畫面、版面和操作手感還沒有人親手試過，手機和電腦都是。看到或玩到不對勁的地方，請開 issue 告訴我們。
 
-## 新增展品
+這份說明裡的網頁截圖是在 Linux 上用 Chromium 158 拍的。
 
-有那種大家都寫錯過一次的 bug？請看 [CONTRIBUTING.md](CONTRIBUTING.md)，中文投稿也可以。
+> [!NOTE]
+> **已知問題：** 在展品自己的頁面，「為什麼沒人發現」這段說明目前會疊在頁首上，沒有和其他說明排在一起。
 
-所有畫面都由程式畫出。字型是 Google Fonts 的 Archivo 和 Noto Sans TC，都採 SIL Open Font License。程式採 MIT 授權。
+## 專案結構 📁
+
+```text
+src/exhibits/<名稱>/   一個 bug 一個資料夾
+  broken.ts            寫錯的版本，照大家真的會寫的樣子
+  fixed.ts             正確寫法，也是右邊畫面在跑的程式
+  Fixed.cs, fixed.gd   同一個修法的 C# 和 GDScript 版
+  index.ts             場景、文字、按鈕、示範
+src/core/              時鐘、錄製、繪圖工具
+src/ui/                頁面
+conformance/           逐一比對三種語言的結果
+```
+
+## 新增展品 🧩
+
+有那種大家都寫錯過一次的 bug？建一個資料夾放上面那些檔案，再用一段示範證明一邊會壞、另一邊不會。步驟和規則在 [CONTRIBUTING.md](CONTRIBUTING.md)，中文投稿也可以。
+
+`npm run sheet` 會把每個場景畫到 `out/sheet.png`，不開瀏覽器也看得到成果。
+
+## 常見問題 🤔
+
+### ❓ 可以直接貼進我的遊戲嗎？
+
+可以，每一份都能單獨使用。C# 版只用到 `System`，GDScript 版用的是 Godot 3.5 和 4 共通的語法。場景裡是縮小、好讀的版本，貼之前先看看引擎有沒有內建做法，有的話程式碼的註解會寫。
+
+### ❓ 裡面的數字適合我的遊戲嗎？
+
+那是起點，不是規則。0.1 秒的離地寬限適合這裡的跳躍，不一定適合每一種跳躍。
+
+### ❓ 三種語言的測試被跳過了
+
+少了工具。照[環境需求](#環境需求-)安裝；Godot 4 的指令不叫 `godot` 的話，設定 `GODOT=/path/to/godot4`。
+
+## 授權 📝
+
+[MIT](LICENSE)。所有畫面都由程式畫出。字型是 Google Fonts 的 [Archivo](https://fonts.google.com/specimen/Archivo) 和 [Noto Sans TC](https://fonts.google.com/noto/specimen/Noto+Sans+TC)，都採 SIL Open Font License。
